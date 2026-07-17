@@ -1,17 +1,13 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-const matchSchema = new mongoose.Schema({
-  teamA: String,
-  teamB: String,
+const matchSchema = new mongoose.Schema(
+  {
+    teamA: Array,
+    teamB: Array,
+    score: Object,
+    winner: String,
+  },
+  { timestamps: true }
+);
 
-  runs: Number,
-  wickets: Number,
-  overs: Number,
-
-  date: {
-    type: Date,
-    default: Date.now
-  }
-});
-
-module.exports = mongoose.model("Match", matchSchema);
+export default mongoose.model("Match", matchSchema);

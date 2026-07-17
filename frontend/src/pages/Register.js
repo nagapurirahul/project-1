@@ -1,56 +1,76 @@
-import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BackButton from "../components/BackButton";
+import API from "../api";
 
 export default function Register() {
-  const nav = useNavigate();
-  const [d, setD] = useState({});
+  const navigate = useNavigate();
 
-  const submit = async () => {
-    await axios.post("http://localhost:5000/api/auth/register", d);
-    alert("✅ Registered successfully. Please login.");
-    nav("/");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const registerUser = async () => {
+    try {
+      const res = await API.post("/api/auth/register", form);
+
+      alert(res.data.message);
+      navigate("/");
+
+    } catch (err) {
+      console.log(err);
+      setError(
+        err.response?.data?.message || "Registration failed"
+      );
+    }
   };
 
   return (
-    <div className="p-10 max-w-md mx-auto">
-
-      <BackButton to="/" />
-
-      <h2 className="text-2xl font-bold mb-5">Register</h2>
+    <div className="p-6 max-w-md mx-auto space-y-4">
+      <h2 className="text-2xl font-bold">Register</h2>
 
       <input
-        className="input"
+        type="text"
+        name="name"
         placeholder="Name"
-        onChange={e => setD({ ...d, name: e.target.value })}
+        value={form.name}
+        onChange={handleChange}
+        className="border p-2 w-full"
       />
 
       <input
-        className="input"
+        type="email"
+        name="email"
         placeholder="Email"
-        onChange={e => setD({ ...d, email: e.target.value })}
+        value={form.email}
+        onChange={handleChange}
+        className="border p-2 w-full"
       />
 
       <input
-        className="input"
         type="password"
+        name="password"
         placeholder="Password"
-        onChange={e => setD({ ...d, password: e.target.value })}
+        value={form.password}
+        onChange={handleChange}
+        className="border p-2 w-full"
       />
 
-      <select
-        className="input"
-        onChange={e => setD({ ...d, role: e.target.value })}
+      <button
+        onClick={registerUser}
+        className="bg-blue-600 text-white p-2 w-full rounded"
       >
-        <option value="">Select Role</option>
-        <option value="host">Host</option>
-        <option value="viewer">Viewer</option>
-      </select>
-
-      <button className="btn" onClick={submit}>
         Register
       </button>
+
+      {error && <p className="text-red-600">{error}</p>}
     </div>
   );
 }

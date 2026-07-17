@@ -1,13 +1,9 @@
-const router = require("express").Router();
+import express from "express";
+const router = express.Router();
 
-// In-memory comments (free version)
-// Later you can move to MongoDB
 let comments = [];
 
-/*
-POST /api/comments
-add comment
-*/
+/* POST comment */
 router.post("/", (req, res) => {
   const { user, message } = req.body;
 
@@ -23,12 +19,9 @@ router.post("/", (req, res) => {
   res.json(comments);
 });
 
-/*
-GET /api/comments
-get all comments
-*/
+/* GET comments */
 router.get("/", (req, res) => {
   res.json(comments);
 });
 
-module.exports = router;
+export default router;

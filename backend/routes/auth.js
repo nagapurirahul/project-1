@@ -1,9 +1,8 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
 
 /* Dummy users (for testing) */
 const users = [];
-
 
 /* ================= REGISTER ================= */
 router.post("/register", (req, res) => {
@@ -16,7 +15,6 @@ router.post("/register", (req, res) => {
 
   res.json({ msg: "Registered successfully" });
 });
-
 
 /* ================= LOGIN ================= */
 router.post("/login", (req, res) => {
@@ -32,5 +30,4 @@ router.post("/login", (req, res) => {
   res.json({ role: user.role });
 });
 
-
-module.exports = router;
+export default router;

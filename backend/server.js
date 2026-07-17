@@ -1,16 +1,34 @@
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+
+import matchRoutes from "./routes/match.js";
+import playerRoutes from "./routes/player.js";
+
+dotenv.config();
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-const authRoutes = require("./routes/auth");
+app.use("/api/match", matchRoutes);
+app.use("/api/player", playerRoutes);
 
-app.use("/api/auth", authRoutes);
+/* SAFE MONGO CONNECT */
+const mongoURI = process.env.MONGO_URI;
 
-app.listen(5000, () =>
-  console.log("Backend running on 5000")
+if (!mongoURI) {
+  console.log("❌ MONGO_URI is undefined. Check your .env file.");
+  process.exit(1);
+}
+
+mongoose
+  .connect(mongoURI)
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch((err) => console.log("Mongo Error:", err));
+
+app.listen(process.env.PORT || 5000, () =>
+  console.log("🚀 Backend running on 5000")
 );

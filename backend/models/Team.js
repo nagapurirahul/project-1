@@ -1,9 +1,14 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-const teamSchema = new mongoose.Schema({
-  name: String,
-  captain: String,
-  players: [String]
+const playerSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  isCaptain: { type: Boolean, default: false },
+  isViceCaptain: { type: Boolean, default: false }
 });
 
-module.exports = mongoose.model("Team", teamSchema);
+const teamSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  players: [playerSchema]
+});
+
+export default mongoose.model("Team", teamSchema);

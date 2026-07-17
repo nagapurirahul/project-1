@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
 
-export default function BackButton({ to = "/" }) {
-  const nav = useNavigate();
+export default function BackButton() {
+  const navigate = useNavigate();
 
   return (
     <button
-      onClick={() => nav(to)}
-      className="mb-5 px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+      onClick={() => navigate(-1)}
+      className="bg-gray-800 text-white px-4 py-2 rounded hover:bg-black"
     >
       ← Back
     </button>

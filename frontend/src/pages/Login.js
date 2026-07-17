@@ -1,6 +1,6 @@
+import { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
-import { useState } from "react";
 
 export default function Login() {
 
@@ -8,67 +8,89 @@ export default function Login() {
 
   const [data, setData] = useState({
     email: "",
-    password: ""
+    password: "",
+    role: "viewer"
   });
 
-  const [error, setError] = useState("");
-
   const loginUser = async () => {
+
     try {
       const res = await axios.post(
         "http://localhost:5000/api/auth/login",
-        data
+        {
+          email: data.email,
+          password: data.password
+        }
       );
 
-      // save role locally
-      localStorage.setItem("role", res.data.role);
+      // Save token
+      localStorage.setItem("token", res.data.token);
 
-      if (res.data.role === "host") {
-        nav("/HostDashboard");
-      } else {
-        nav("/live/public");
+      // Save selected role
+      localStorage.setItem("role", data.role);
+
+      // Redirect based on role
+      if (data.role === "host") {
+        nav("/match/1");
+      } 
+      else if (data.role === "captain") {
+        nav("/captain/1");
+      } 
+      else {
+        nav("/viewer/1");
       }
 
-    } catch (e) {
-      setError("❌ Invalid login or not registered");
+    } catch (err) {
+      alert("Invalid Credentials");
     }
   };
 
   return (
-    <div className="h-screen flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-600">
+    <div className="p-8 max-w-md mx-auto space-y-4">
 
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-80">
+      <h2 className="text-2xl font-bold text-center">Login</h2>
 
-        <h2 className="text-xl font-bold mb-4 text-center">Login</h2>
+      <input
+        className="border p-2 w-full rounded"
+        placeholder="Email"
+        onChange={(e) => setData({ ...data, email: e.target.value })}
+      />
 
-        {error && <p className="text-red-500 mb-3">{error}</p>}
+      <input
+        className="border p-2 w-full rounded"
+        type="password"
+        placeholder="Password"
+        onChange={(e) => setData({ ...data, password: e.target.value })}
+      />
 
-        <input
-          className="input"
-          placeholder="Email"
-          value={data.email}
-          onChange={e => setData({ ...data, email: e.target.value })}
-        />
-
-        <input
-          className="input"
-          type="password"
-          placeholder="Password"
-          value={data.password}
-          onChange={e => setData({ ...data, password: e.target.value })}
-        />
-
-        <button className="btn" onClick={loginUser}>
-          Login
-        </button>
-
-        <Link to="/register">
-          <button className="mt-3 w-full border rounded p-2 hover:bg-gray-100">
-            Register
-          </button>
-        </Link>
-
+      {/* Role Selection */}
+      <div>
+        <label className="block mb-1">Login As</label>
+        <select
+          className="border p-2 w-full rounded"
+          value={data.role}
+          onChange={(e) => setData({ ...data, role: e.target.value })}
+        >
+          <option value="host">Host</option>
+          <option value="captain">Captain</option>
+          <option value="viewer">Viewer</option>
+        </select>
       </div>
+
+      <button
+        className="bg-blue-500 text-white p-2 w-full rounded"
+        onClick={loginUser}
+      >
+        Login
+      </button>
+
+      <p className="text-center">
+        Not registered?{" "}
+        <Link to="/register" className="text-blue-600">
+          Register
+        </Link>
+      </p>
+
     </div>
   );
 }

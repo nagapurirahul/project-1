@@ -1,14 +1,42 @@
-const router = require("express").Router();
-const Match = require("../models/Match");
+import express from "express";
+import Match from "../models/Match.js";
 
-router.post("/", async (req, res) => {
-  const match = await Match.create(req.body);
-  res.json(match);
+const router = express.Router();
+
+/* ================= SAVE MATCH ================= */
+router.post("/save", async (req, res) => {
+  try {
+    const match = await Match.create(req.body);
+    res.json(match);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 });
 
-router.get("/", async (req, res) => {
-  const matches = await Match.find().sort({ date: -1 });
-  res.json(matches);
+/* ================= MATCH HISTORY ================= */
+/* IMPORTANT: Keep this BEFORE :id route */
+router.get("/history", async (req, res) => {
+  try {
+    const matches = await Match.find().sort({ createdAt: -1 });
+    res.json(matches);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 });
 
-module.exports = router;
+/* ================= GET MATCH BY ID ================= */
+router.get("/:id", async (req, res) => {
+  try {
+    const match = await Match.findById(req.params.id);
+
+    if (!match) {
+      return res.status(404).json({ message: "Match not found" });
+    }
+
+    res.json(match);
+  } catch (error) {
+    res.status(400).json({ message: "Invalid Match ID" });
+  }
+});
+
+export default router;
